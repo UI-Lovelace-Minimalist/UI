@@ -1,0 +1,107 @@
+---
+custom_card_epgdev_alarm_panel:
+  template:
+    - "icon_info_bg"
+    - "ulm_translation_engine"
+  variables:
+    ulm_alarm_arm_mode: "away"
+    ulm_alarm_enable_controls: true
+    ulm_alarm_color_disarmed: "green"
+    ulm_alarm_color_armed: "red"
+    ulm_alarm_color_transition: "yellow"
+    ulm_alarm_color_triggered: "red"
+    ulm_alarm_color_unknown: "theme"
+    ulm_alarm_icons:
+      disarmed: "mdi:shield-off"
+      armed_home: "mdi:shield-home"
+      armed_away: "mdi:shield-lock"
+      armed_night: "mdi:shield-moon"
+      armed_vacation: "mdi:shield-airplane"
+      armed_custom_bypass: "mdi:shield-half-full"
+      arming: "mdi:shield"
+      disarming: "mdi:shield"
+      pending: "mdi:shield-outline"
+      triggered: "mdi:shield-alert"
+      unavailable: "mdi:shield-off-outline"
+    ulm_alarm_command: |
+      [[[
+        if (!variables.ulm_alarm_enable_controls || !entity) return "none";
+        const { state, attributes } = entity;
+        if (["unknown", "unavailable", "disarming"].includes(state)) return "none";
+        if (state === "disarmed") {
+          const modes = { "home": 1, "away": 2, "night": 4, "custom_bypass": 16, "vacation": 32 };
+          const mode = variables.ulm_alarm_arm_mode;
+          if (!(attributes.supported_features & modes[mode])) return "more-info";
+          if (attributes.code_format && attributes.code_arm_required !== false) return "more-info";
+          return "alarm_control_panel.alarm_arm_" + mode;
+        }
+        if (state.startsWith("armed_") || ["arming", "pending", "triggered"].includes(state)) {
+          return attributes.code_format ? "more-info" : "alarm_control_panel.alarm_disarm";
+        }
+        return "more-info";
+      ]]]
+    ulm_alarm_panel_color: |
+      [[[
+        const state = entity?.state || "unknown";
+        if (state === "disarmed") return variables.ulm_alarm_color_disarmed;
+        if (state === "triggered") return variables.ulm_alarm_color_triggered;
+        if (state.startsWith("armed_")) return variables.ulm_alarm_color_armed;
+        if (["arming", "disarming", "pending"].includes(state)) return variables.ulm_alarm_color_transition;
+        return variables.ulm_alarm_color_unknown;
+      ]]]
+  tap_action:
+    action: "more-info"
+  hold_action:
+    action: "none"
+  double_tap_action:
+    action: "none"
+  icon: |
+    [[[
+      return variables.ulm_alarm_icons[entity?.state] || "mdi:shield-outline";
+    ]]]
+  label: "[[[ return variables.ulm_translation_state || entity?.state; ]]]"
+  styles:
+    icon:
+      - color: |
+          [[[ return "rgb(var(--color-" + variables.ulm_alarm_panel_color + "))"; ]]]
+    img_cell:
+      - background-color: |
+          [[[ return "rgba(var(--color-" + variables.ulm_alarm_panel_color + "),0.2)"; ]]]
+    grid:
+      - grid-template-areas: "'i n' 'i l' 'control control'"
+      - grid-template-rows: "min-content min-content auto"
+    custom_fields:
+      control:
+        - margin-top: "12px"
+        - display: |
+            [[[ return variables.ulm_alarm_command === "none" ? "none" : "block"; ]]]
+  custom_fields:
+    control:
+      card:
+        type: "custom:button-card"
+        template: "widget_icon"
+        tap_action:
+          action: |
+            [[[
+              const command = variables.ulm_alarm_command;
+              return command.startsWith("alarm_control_panel.") ? "perform-action" : command;
+            ]]]
+          perform_action: "[[[ return variables.ulm_alarm_command; ]]]"
+          target:
+            entity_id: "[[[ return entity?.entity_id; ]]]"
+        hold_action:
+          action: "none"
+        double_tap_action:
+          action: "none"
+        icon: |
+          [[[
+            if (entity?.state !== "disarmed") return "mdi:shield-off";
+            switch (variables.ulm_alarm_arm_mode) {
+              case "home": return "mdi:shield-home";
+              case "night": return "mdi:shield-moon";
+              case "vacation": return "mdi:shield-airplane";
+              case "custom_bypass": return "mdi:shield-half-full";
+              default: return "mdi:shield-lock";
+            }
+          ]]]
+        entity: "[[[ return entity?.entity_id; ]]]"
