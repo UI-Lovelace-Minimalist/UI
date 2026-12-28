@@ -7,14 +7,14 @@ NAME = "UI Lovelace Minimalist"
 DOMAIN = "ui_lovelace_minimalist"
 DOMAIN_DATA = f"{DOMAIN}_data"
 VERSION = "0.0.1"
-CLIENT_ID = "c1603968d9d29a2492df"
+CLIENT_ID = "Ov23lizCsIUGmdetvyRw"
 
 TV = TypeVar("TV")
 
 PACKAGE_NAME = "custom_components.ui_lovelace_minimlist"
 
 ATTRIBUTION = "Data provided by http://jsonplaceholder.typicode.com/"
-ISSUE_URL = "https://github.com/stokkie90/ui-lovelace-minimalist/issues"
+ISSUE_URL = "https://github.com/UI-Lovelace-Minimalist/UI/issues"
 
 GITHUB_REPO = "UI-Lovelace-Minimalist/UI"
 COMMUNITY_CARDS_FOLDER = "custom_cards"

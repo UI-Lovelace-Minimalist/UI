@@ -21,7 +21,8 @@ from homeassistant.components.frontend import add_extra_js_url, async_remove_pan
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace import _register_panel
 from homeassistant.components.lovelace.dashboard import LovelaceYAML
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.exceptions import ConfigEntryAuthFailed
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -146,18 +147,6 @@ class UlmBase:
             return
 
         self.system.disabled_reason = reason
-        if reason == UlmDisabledReason.INVALID_TOKEN:
-            entry: ConfigEntry[Any] | None = getattr(
-                self.configuration, "config_entry", None
-            )
-            if not entry:
-                self.log.warning("Config entry not available to set reauth state")
-                return
-
-            entry.state = ConfigEntryState.SETUP_ERROR
-            entry.reason = "Authentication Failed"
-            if hasattr(entry, "async_start_reauth") and self.hass:
-                self.hass.add_job(entry.async_start_reauth, self.hass)
 
     def enable_ulm(self) -> None:
         """Enable Ulm."""
@@ -239,6 +228,8 @@ class UlmBase:
             return await method(*args, **kwargs)
         except GitHubAuthenticationException as exception:
             self.disable_ulm(UlmDisabledReason.INVALID_TOKEN)
+            if self.configuration.config_entry:
+                raise ConfigEntryAuthFailed from exception
             _exception = exception
         except GitHubRatelimitException as exception:
             _exception = exception
