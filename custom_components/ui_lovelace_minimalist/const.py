@@ -7,7 +7,7 @@ NAME = "UI Lovelace Minimalist"
 DOMAIN = "ui_lovelace_minimalist"
 DOMAIN_DATA = f"{DOMAIN}_data"
 VERSION = "0.0.1"
-CLIENT_ID = "c1603968d9d29a2492df"
+CLIENT_ID = "Ov23lizCsIUGmdetvyRw"
 
 TV = TypeVar("TV")
 
@@ -79,6 +79,7 @@ CONF_THEME = "theme"
 CONF_THEME_PATH = "theme_path"
 CONF_THEME_OPTIONS = [
     "minimalist-mobile",
+    "minimalist-ios-mobile",
     "minimalist-desktop",
     "minimalist-mobile-tapbar",
     "HA selected theme",
