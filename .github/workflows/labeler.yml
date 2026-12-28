@@ -19,10 +19,10 @@ jobs:
 
     steps:
       - name: "⤵️ Checkout code"
-        uses: "actions/checkout@v6"
+        uses: "actions/checkout@v7"
 
       - name: "🚀 Run Labeler"
-        uses: "crazy-max/ghaction-github-labeler@v6"  # Upgraded to v5
+        uses: "crazy-max/ghaction-github-labeler@v7"  # Upgraded to v5
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
           # skip-delete: false ensures labels not in your config are removed

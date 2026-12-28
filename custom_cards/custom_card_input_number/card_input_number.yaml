@@ -1,7 +1,7 @@
 ---
 card_input_number:
   variables:
-    ulm_card_input_number_name: "[[[ return entity.attributes.friendly_name ]]]"
+    ulm_card_input_number_name: "[[[ return hass.entities[entity.entity_id].name ]]]"
   triggers_update: "all"
   show_icon: false
   show_label: false
@@ -47,6 +47,8 @@ card_input_number:
                       return "counter.decrement";
                     else if( entity.entity_id.startsWith("select.") )
                       return "select.select_previous";
+                    else if( entity.entity_id.startsWith("input_select.") )
+                      return "input_select.select_previous";
                     return "";
                   ]]]
                 target:
@@ -76,6 +78,8 @@ card_input_number:
                       return "counter.increment";
                     else if( entity.entity_id.startsWith("select.") )
                       return "select.select_next";
+                    else if( entity.entity_id.startsWith("input_select.") )
+                      return "input_select.select_next";
                     return "";
                   ]]]
                 target:
