@@ -1,7 +1,7 @@
 ---
 name-template: "v$RESOLVED_VERSION 🏳️‍🌈"
 tag-template: "v$RESOLVED_VERSION"
-change-template: "- #$CHANGE_NUMBER $CHANGE_TITLE @$CHANGE_AUTHOR"
+change-template: "- $CHANGE_REFERENCE $CHANGE_TITLE @$CHANGE_AUTHOR"
 sort-direction: "ascending"
 categories:
   - title: "⚠️ Breaking changes"
