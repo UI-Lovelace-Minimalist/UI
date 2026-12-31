@@ -188,10 +188,11 @@ class UlmFlowHandler(ConfigFlow, domain=DOMAIN):
                         {"client_name": f"ULM/{integration.version}"},
                     ),
                 )
-            async_call_later(self.hass, 1, _wait_for_activation)
             try:
-                response = await self.device.register()
-                self._login_device = response.data
+                if self._login_device is None:
+                    response = await self.device.register()
+                    self._login_device = response.data
+                    async_call_later(self.hass, 1, _wait_for_activation)
                 if self._login_device:
                     return self.async_show_progress(
                         step_id="device",
